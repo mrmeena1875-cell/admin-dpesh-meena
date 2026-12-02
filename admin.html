@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dipesh Meena SOS - Admin</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; }
+
+    /* Password Lock Screen */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .login-box {
+      background: #1e293b;
+      padding: 28px 24px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      border: 1px solid #334155;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .login-box h2 { margin: 0 0 8px; color: #38bdf8; font-size: 20px; }
+    .login-box p { margin: 0 0 18px; color: #94a3b8; font-size: 14px; }
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .login-box input:focus { border-color: #38bdf8; }
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .login-box button:hover { background: #1d4ed8; }
+    #loginError {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* Admin Panel (Hidden until unlocked) */
+    #adminPanel { display: none; }
+    header {
+      background: #1e293b;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    header h2 { margin: 0; font-size: 19px; color: #38bdf8; }
+    #map { width: 100%; height: 48vh; background: #1e293b; }
+    .container { padding: 15px; max-width: 900px; margin: auto; }
+    .alert-card {
+      background: #1e293b;
+      border-left: 5px solid #ef4444;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .info h3 { margin: 0 0 5px; font-size: 17px; }
+    .info p { margin: 3px 0; font-size: 14px; color: #cbd5e1; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+    }
+    .btn-map { background: #2563eb; }
+    .btn-gmaps { background: #16a34a; }
+    .btn-del { background: #dc2626; }
+    .footer { text-align: center; padding: 15px; font-size: 12px; color: #64748b; }
+  </style>
+</head>
+<body>
+
+  <!-- Secret Password Screen -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2>🔒 Admin Access</h2>
+      <p>Dipesh Meena SOS Control खोलने के लिए सीक्रेट पासवर्ड डालें</p>
+      <input type="password" id="passInput" placeholder="Enter Secret Password..." />
+      <button onclick="checkPassword()">Unlock Admin Panel</button>
+      <div id="loginError"></div>
+    </div>
+  </div>
+
+  <!-- Main Admin Panel -->
+  <div id="adminPanel">
+    <header>
+      <h2>🛡️ Dipesh Meena SOS Control</h2>
+      <span id="count" style="font-size: 14px; color: #94a3b8;">Alerts: 0</span>
+    </header>
+
+    <div id="map"></div>
+
+    <div class="container">
+      <div id="alertList">Loading live alerts...</div>
+    </div>
+
+    <div class="footer">Dipesh Meena SOS Tracker • Admin Panel</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const SECRET_PASSWORD = "Mr1875po9799335035";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB5ZMPbBw0QrW9JXaunPoDDKrnEQ9zLxxc",
+      authDomain: "sos-tracker-bfee8.firebaseapp.com",
+      databaseURL: "https://sos-tracker-bfee8-default-rtdb.firebaseio.com",
+      projectId: "sos-tracker-bfee8",
+      storageBucket: "sos-tracker-bfee8.firebasestorage.app",
+      messagingSenderId: "950757059471",
+      appId: "1:950757059471:web:3828f5f87abb7f992ff9fa",
+      measurementId: "G-FLV7H8NW6G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let map;
+    let markers = [];
+    let isUnlocked = false;
+
+    function initAdmin() {
+      map = L.map("map").setView([22.9734, 78.6569], 5);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5jr8_1_6cffb2c598feb2f992197af3", {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+        subdomains: "abcd",
+        maxZoom: 20
+      }).addTo(map);
+
+      onValue(
+        ref(db, "alerts"),
+        (snapshot) => {
+          const listDiv = document.getElementById("alertList");
+          const countSpan = document.getElementById("count");
+
+          markers.forEach(m => map.removeLayer(m));
+          markers = [];
+
+          const data = snapshot.val();
+          if (!data) {
+            listDiv.innerHTML = "<p style='text-align:center; color:#94a3b8;'>Abhi koi active SOS alert nahi hai.</p>";
+            countSpan.textContent = "Alerts: 0";
+            return;
+          }
+
+          const entries = Object.entries(data).sort((a, b) => b[1].timestamp - a[1].timestamp);
+          countSpan.textContent = "Alerts: " + entries.length;
+          listDiv.innerHTML = "";
+
+          entries.forEach(([id, item], index) => {
+            const marker = L.marker([item.lat, item.lng])
+              .addTo(map)
+              .bindPopup(`<b>${item.name}</b><br>${item.phone}<br>${item.time}`);
+            markers.push(marker);
+
+            if (index === 0) {
+              map.setView([item.lat, item.lng], 15);
+              marker.openPopup();
+            }
+
+            const gmapsLink = `https://www.google.com/maps?q=${item.lat},${item.lng}`;
+
+            const card = document.createElement("div");
+            card.className = "alert-card";
+            card.innerHTML = `
+              <div class="info">
+                <h3>🚨 ${item.name} (${item.phone})</h3>
+                <p>🕒 Time: ${item.time}</p>
+                <p>📍 GPS: ${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}</p>
+              </div>
+              <div class="actions">
+                <button class="btn btn-map" onclick="focusLocation(${item.lat}, ${item.lng})">Show on Map</button>
+                <a class="btn btn-gmaps" href="${gmapsLink}" target="_blank">Google Maps ↗</a>
+                <button class="btn btn-del" onclick="deleteAlert('${id}')">Clear</button>
+              </div>
+            `;
+            listDiv.appendChild(card);
+          });
+        },
+        (error) => {
+          document.getElementById("alertList").innerHTML =
+            `<p style="text-align:center; color:#f87171;">❌ Firebase Error: ${error.message}</p>`;
+        }
+      );
+    }
+
+    window.checkPassword = () => {
+      const input = document.getElementById("passInput").value;
+      const errorDiv = document.getElementById("loginError");
+
+      if (input === SECRET_PASSWORD) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        if (!isUnlocked) {
+          isUnlocked = true;
+          initAdmin();
+        }
+      } else {
+        errorDiv.textContent = "❌ गलत पासवर्ड! दोबारा कोशिश करें।";
+      }
+    };
+
+    // Enter key दबाने पर भी अनलॉक हो जाए
+    document.getElementById("passInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") window.checkPassword();
+    });
+
+    window.focusLocation = (lat, lng) => {
+      map.setView([lat, lng], 16);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteAlert = (id) => {
+      if (confirm("Kya aap is alert ko delete karna chahte hain?")) {
+        remove(ref(db, "alerts/" + id));
+      }
+    };
+  </script>
+</body>
+</html>
