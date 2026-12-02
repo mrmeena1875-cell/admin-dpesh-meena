@@ -28,7 +28,7 @@
       max-width: 360px;
       text-align: center;
       border: 1px solid #334155;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
     .login-box h2 { margin: 0 0 8px; color: #38bdf8; font-size: 20px; }
     .login-box p { margin: 0 0 18px; color: #94a3b8; font-size: 14px; }
@@ -36,104 +36,128 @@
       width: 100%;
       padding: 12px;
       border-radius: 8px;
-      border: 1px solid #475569;
+      border: 1px solid #334155;
       background: #0f172a;
       color: #fff;
-      font-size: 15px;
+      font-size: 16px;
       margin-bottom: 12px;
-      outline: none;
     }
-    .login-box input:focus { border-color: #38bdf8; }
     .login-box button {
       width: 100%;
       padding: 12px;
-      border: none;
       border-radius: 8px;
+      border: none;
       background: #2563eb;
       color: #fff;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       cursor: pointer;
     }
     .login-box button:hover { background: #1d4ed8; }
-    #loginError {
-      color: #f87171;
-      font-size: 13px;
-      margin-top: 10px;
-      min-height: 18px;
-    }
+    #loginError { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; }
 
-    /* Admin Panel (Hidden until unlocked) */
-    #adminPanel { display: none; }
+    /* Admin Dashboard */
+    #adminPanel { display: none; padding: 16px; max-width: 1100px; margin: 0 auto; }
     header {
-      background: #1e293b;
-      padding: 15px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #334155;
-    }
-    header h2 { margin: 0; font-size: 19px; color: #38bdf8; }
-    #map { width: 100%; height: 48vh; background: #1e293b; }
-    .container { padding: 15px; max-width: 900px; margin: auto; }
-    .alert-card {
       background: #1e293b;
-      border-left: 5px solid #ef4444;
-      padding: 15px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 16px;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .info h3 { margin: 0 0 5px; font-size: 17px; }
-    .info p { margin: 3px 0; font-size: 14px; color: #cbd5e1; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
+    header h1 { margin: 0; font-size: 20px; color: #f87171; }
+    .status-badge {
+      background: #064e3b;
+      color: #34d399;
+      padding: 6px 12px;
+      border-radius: 20px;
       font-size: 13px;
       font-weight: 600;
-      text-decoration: none;
-      color: #fff;
     }
-    .btn-map { background: #2563eb; }
-    .btn-gmaps { background: #16a34a; }
-    .btn-del { background: #dc2626; }
-    .footer { text-align: center; padding: 15px; font-size: 12px; color: #64748b; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel-box {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #334155;
+    }
+    .panel-box h3 { margin-top: 0; color: #38bdf8; font-size: 16px; }
+    #map { height: 420px; width: 100%; border-radius: 10px; z-index: 1; }
+    #alertsList {
+      max-height: 420px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .alert-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-left: 4px solid #ef4444;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .alert-card h4 { margin: 0 0 6px; color: #f87171; font-size: 16px; }
+    .alert-card p { margin: 4px 0; font-size: 13px; color: #cbd5e1; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-map { background: #2563eb; color: #fff; }
+    .btn-gmaps { background: #059669; color: #fff; }
+    .btn-del { background: #dc2626; color: #fff; }
   </style>
 </head>
 <body>
 
-  <!-- Secret Password Screen -->
+  <!-- Password Lock Screen -->
   <div id="loginScreen">
     <div class="login-box">
-      <h2>🔒 Admin Access</h2>
-      <p>Dipesh Meena SOS Control खोलने के लिए सीक्रेट पासवर्ड डालें</p>
-      <input type="password" id="passInput" placeholder="Enter Secret Password..." />
-      <button onclick="checkPassword()">Unlock Admin Panel</button>
+      <h2>🔒 Admin Control Room</h2>
+      <p>Dipesh Meena SOS Dashboard</p>
+      <input type="password" id="adminPass" placeholder="Enter Admin Password">
+      <button id="loginBtn">Unlock Dashboard</button>
       <div id="loginError"></div>
     </div>
   </div>
 
-  <!-- Main Admin Panel -->
+  <!-- Admin Dashboard -->
   <div id="adminPanel">
     <header>
-      <h2>🛡️ Dipesh Meena SOS Control</h2>
-      <span id="count" style="font-size: 14px; color: #94a3b8;">Alerts: 0</span>
+      <h1>🚨 Dipesh Meena SOS - Live Admin</h1>
+      <div class="status-badge" id="connStatus">🟢 Live Connected</div>
     </header>
 
-    <div id="map"></div>
+    <div class="grid">
+      <div class="panel-box">
+        <h3>📋 Incoming SOS Alerts</h3>
+        <div id="alertsList">Loading live alerts...</div>
+      </div>
 
-    <div class="container">
-      <div id="alertList">Loading live alerts...</div>
+      <div class="panel-box">
+        <h3>🗺️ Live Location Map</h3>
+        <div id="map"></div>
+      </div>
     </div>
-
-    <div class="footer">Dipesh Meena SOS Tracker • Admin Panel</div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -141,12 +165,10 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const SECRET_PASSWORD = "Mr1875po9799335035";
-
     const firebaseConfig = {
       apiKey: "AIzaSyB5ZMPbBw0QrW9JXaunPoDDKrnEQ9zLxxc",
       authDomain: "sos-tracker-bfee8.firebaseapp.com",
-      databaseURL: "https://sos-tracker-bfee8-default-rtdb.firebaseio.com",
+      databaseURL: "https://sos-tracker-bfee8-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "sos-tracker-bfee8",
       storageBucket: "sos-tracker-bfee8.firebasestorage.app",
       messagingSenderId: "950757059471",
@@ -157,106 +179,93 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let map;
-    let markers = [];
-    let isUnlocked = false;
+    let map, marker;
 
-    function initAdmin() {
-      map = L.map("map").setView([22.9734, 78.6569], 5);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5jr8_1_6cffb2c598feb2f992197af3", {
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
-        subdomains: "abcd",
-        maxZoom: 20
+    function initMap() {
+      if (map) return;
+      map = L.map('map').setView([25.3407, 74.6313], 5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
       }).addTo(map);
-
-      onValue(
-        ref(db, "alerts"),
-        (snapshot) => {
-          const listDiv = document.getElementById("alertList");
-          const countSpan = document.getElementById("count");
-
-          markers.forEach(m => map.removeLayer(m));
-          markers = [];
-
-          const data = snapshot.val();
-          if (!data) {
-            listDiv.innerHTML = "<p style='text-align:center; color:#94a3b8;'>Abhi koi active SOS alert nahi hai.</p>";
-            countSpan.textContent = "Alerts: 0";
-            return;
-          }
-
-          const entries = Object.entries(data).sort((a, b) => b[1].timestamp - a[1].timestamp);
-          countSpan.textContent = "Alerts: " + entries.length;
-          listDiv.innerHTML = "";
-
-          entries.forEach(([id, item], index) => {
-            const marker = L.marker([item.lat, item.lng])
-              .addTo(map)
-              .bindPopup(`<b>${item.name}</b><br>${item.phone}<br>${item.time}`);
-            markers.push(marker);
-
-            if (index === 0) {
-              map.setView([item.lat, item.lng], 15);
-              marker.openPopup();
-            }
-
-            const gmapsLink = `https://www.google.com/maps?q=${item.lat},${item.lng}`;
-
-            const card = document.createElement("div");
-            card.className = "alert-card";
-            card.innerHTML = `
-              <div class="info">
-                <h3>🚨 ${item.name} (${item.phone})</h3>
-                <p>🕒 Time: ${item.time}</p>
-                <p>📍 GPS: ${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}</p>
-              </div>
-              <div class="actions">
-                <button class="btn btn-map" onclick="focusLocation(${item.lat}, ${item.lng})">Show on Map</button>
-                <a class="btn btn-gmaps" href="${gmapsLink}" target="_blank">Google Maps ↗</a>
-                <button class="btn btn-del" onclick="deleteAlert('${id}')">Clear</button>
-              </div>
-            `;
-            listDiv.appendChild(card);
-          });
-        },
-        (error) => {
-          document.getElementById("alertList").innerHTML =
-            `<p style="text-align:center; color:#f87171;">❌ Firebase Error: ${error.message}</p>`;
-        }
-      );
     }
 
-    window.checkPassword = () => {
-      const input = document.getElementById("passInput").value;
-      const errorDiv = document.getElementById("loginError");
+    window.focusLocation = (lat, lng, name) => {
+      if (!map) initMap();
+      map.setView([lat, lng], 16);
+      if (marker) {
+        marker.setLatLng([lat, lng]);
+      } else {
+        marker = L.marker([lat, lng]).addTo(map);
+      }
+      marker.bindPopup(`<b>🚨 ${name}</b><br>Lat: ${lat}<br>Lng: ${lng}`).openPopup();
+    };
 
-      if (input === SECRET_PASSWORD) {
+    window.deleteAlert = async (id) => {
+      if (confirm("Kya aap is alert ko delete karna chahte hain?")) {
+        await remove(ref(db, `alerts/${id}`));
+      }
+    };
+
+    function startListening() {
+      initMap();
+      setTimeout(() => map.invalidateSize(), 200);
+
+      const alertsRef = ref(db, "alerts");
+      const alertsList = document.getElementById("alertsList");
+
+      onValue(alertsRef, (snapshot) => {
+        const data = snapshot.val();
+        alertsList.innerHTML = "";
+
+        if (!data) {
+          alertsList.innerHTML = "<p style='color:#94a3b8;'>Abhi koi SOS alert nahi hai.</p>";
+          return;
+        }
+
+        const entries = Object.entries(data).reverse();
+        entries.forEach(([id, item], index) => {
+          if (index === 0 && item.lat && item.lng) {
+            window.focusLocation(item.lat, item.lng, item.name || "Unknown");
+          }
+
+          const card = document.createElement("div");
+          card.className = "alert-card";
+          card.innerHTML = `
+            <h4>🚨 ${item.name || "Unknown User"}</h4>
+            <p>📞 <b>Phone:</b> ${item.phone || "Not Provided"}</p>
+            <p>🕒 <b>Time:</b> ${item.time || "N/A"}</p>
+            <p>📍 <b>Coords:</b> ${item.lat}, ${item.lng}</p>
+            <div class="card-actions">
+              <button class="btn-sm btn-map" onclick="focusLocation(${item.lat}, ${item.lng}, '${(item.name || 'User').replace(/'/g, '')}')">Map par Dekhein</button>
+              <a class="btn-sm btn-gmaps" href="https://www.google.com/maps?q=${item.lat},${item.lng}" target="_blank">Google Maps</a>
+              <button class="btn-sm btn-del" onclick="deleteAlert('${id}')">Delete</button>
+            </div>
+          `;
+          alertsList.appendChild(card);
+        });
+      }, (error) => {
+        alertsList.innerHTML = `<p style="color:#f87171;">❌ Error: ${error.message}</p>`;
+      });
+    }
+
+    const loginBtn = document.getElementById("loginBtn");
+    const adminPass = document.getElementById("adminPass");
+    const loginError = document.getElementById("loginError");
+
+    function unlock() {
+      if (adminPass.value === "MR1875po9799335035") {
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("adminPanel").style.display = "block";
-        if (!isUnlocked) {
-          isUnlocked = true;
-          initAdmin();
-        }
+        startListening();
       } else {
-        errorDiv.textContent = "❌ गलत पासवर्ड! दोबारा कोशिश करें।";
+        loginError.textContent = "❌ Galat password!";
       }
-    };
+    }
 
-    // Enter key दबाने पर भी अनलॉक हो जाए
-    document.getElementById("passInput").addEventListener("keypress", (e) => {
-      if (e.key === "Enter") window.checkPassword();
+    loginBtn.addEventListener("click", unlock);
+    adminPass.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") unlock();
     });
-
-    window.focusLocation = (lat, lng) => {
-      map.setView([lat, lng], 16);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    window.deleteAlert = (id) => {
-      if (confirm("Kya aap is alert ko delete karna chahte hain?")) {
-        remove(ref(db, "alerts/" + id));
-      }
-    };
   </script>
 </body>
 </html>
